@@ -41,4 +41,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add v13_state.json
           if [ -f v13_trades.csv ]; then git add v13_trades.csv; fi
-          git diff --cached --quiet || (git commit -m 'Save bot state' && git push)
+          git diff --cached --quiet || (git commit -m 'Save bot state' && git pull --rebase origin main && git push)
