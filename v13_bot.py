@@ -144,8 +144,11 @@ def main():
                if now-(t+pd.Timedelta(minutes=5))<=pd.Timedelta(minutes=45):
                     notify(msg)
         save(s)
-    if first:
+      if first:
         notify('V13 GitHub paper monitor initialized. Historical signals suppressed.')
+
+    notify("V13 Bot - Channel Connection Test")
+
     print('Last closed candle:',s['last'],'| daily trades:',s['daily'],flush=True)
 
 if __name__=='__main__':
