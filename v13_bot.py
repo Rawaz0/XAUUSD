@@ -141,7 +141,7 @@ def main():
                         w=csv.DictWriter(f,fieldnames=list(record))
                         if not exists: w.writeheader()
                         w.writerow(record)
-               if now-(t+pd.Timedelta(minutes=5))<=pd.Timedelta(minutes=45):
+                if now-(t+pd.Timedelta(minutes=5))<=pd.Timedelta(minutes=45):
                     notify(msg)
         save(s)
       if first:
