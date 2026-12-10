@@ -9,8 +9,23 @@ API=os.environ.get('API_KEY'); TOKEN=os.environ.get('BOT_TOKEN'); CHAT=os.enviro
 TICK=0.01
 
 def notify(msg):
-    r=requests.post(f'https://api.telegram.org/bot{TOKEN}/sendMessage',json={'chat_id':CHAT,'text':msg},timeout=20)
-    if not r.json().get('ok'): raise RuntimeError('Telegram delivery failed')
+    channel = os.environ.get('CHANNEL_ID')
+    for destination in [CHAT, channel]:
+        if not destination:
+            continue
+
+        text = msg
+        if destination == channel:
+            text = "RB FX | V13\nPaper trading - delayed alert\n\n" + msg
+
+        r = requests.post(
+            f'https://api.telegram.org/bot{TOKEN}/sendMessage',
+            json={'chat_id': destination, 'text': text},
+            timeout=20
+        )
+
+        if not r.json().get('ok'):
+            raise RuntimeError('Telegram delivery failed')
 
 def fetch(interval,n):
     j=requests.get('https://api.twelvedata.com/time_series',params={'symbol':'XAU/USD','interval':interval,'outputsize':n,'timezone':'UTC','apikey':API},timeout=30).json()
