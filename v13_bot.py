@@ -15,8 +15,6 @@ def notify(msg):
             continue
 
         text = msg
-        if destination == channel:
-            text = "RB FX | V13\nPaper trading - delayed alert\n\n" + msg
 
         r = requests.post(
             f'https://api.telegram.org/bot{TOKEN}/sendMessage',
@@ -75,9 +73,9 @@ def step(s,t,r):
             if side*(p-target)>=0: exitp=(max(o,target) if side==1 else min(o,target)) if p==o else target; reason='TP2'; break
         if exitp is not None:
             rr=side*(exitp-tr['fill'])/tr['risk']; s['dailyR']+=rr; s['lastExit']=i; s['trade']=None; closed=True
-            events.append(('EXIT',f'{reason} | XAUUSD | Exit {exitp:.2f} | {rr:.2f}R',dict(tr,exit=exitp,result=rr,reason=reason,exit_time=str(t))))
+            events.append(('EXIT',f'{ {"TP2": "TP2 hit", "SL": "SL hit", "BE": "Breakeven exit"}[reason]}\nExit: {exitp:.2f}',dict(tr,exit=exitp,result=rr,reason=reason,exit_time=str(t))))
         elif not tr['be'] and (h>=tr['tp1'] if side==1 else l<=tr['tp1']):
-            tr['be']=True; tr['stop']=tr['fill']; events.append(('BE',f'TP1 reached | Move simulated SL to {tr["stop"]:.2f}',None))
+            tr['be']=True; tr['stop']=tr['fill']; events.append(('BE',f'TP1 hit\nMove SL to BE: {tr["stop"]:.2f}',None))
     ph,pl=s['swingH'],s['swingL']; bull=ph is not None and prev is not None and not s['brokenH'] and c>ph>=prev; bear=pl is not None and prev is not None and not s['brokenL'] and c<pl<=prev
     if bull:s['brokenH']=True
     if bear:s['brokenL']=True
@@ -113,7 +111,7 @@ def step(s,t,r):
             tick=lambda p:math.floor(p/TICK+.5)*TICK
             tr=dict(side=direction,entry=c,fill=c+direction*2*TICK,stop=sl,initialSL=sl,risk=risk,tp1=tick(c+direction*risk),tp2=tick(c+direction*risk*2),tp3=tick(c+direction*risk*3),be=False,time=str(t)); s['trade']=tr; s['daily']+=1
             for key in ['bz','sz','bs','ss']:s[key]=None
-            events.append(('ENTRY',f'{"BUY" if direction==1 else "SELL"} XAUUSD M5 | V13 MOMENTUM\nEntry: {c:.2f}\nSL: {sl:.2f}\nTP1: {tr["tp1"]:.2f}\nTP2: {tr["tp2"]:.2f}\nTP3 reference: {tr["tp3"]:.2f}\nRisk: {risk/.1:.1f} pips\nPaper signal | {t} UTC candle',None))
+            events.append(('ENTRY',f'{"Buy" if direction==1 else "Sell"} {c:.2f}\n\nSl: {sl:.2f}\n\nTP1: {tr["tp1"]:.2f}\nTP2: {tr["tp2"]:.2f}',None))
     return events
 
 def save(s):
@@ -145,10 +143,10 @@ def main():
                     notify(msg)
         save(s)
     if first:
-        notify('V13 GitHub paper monitor initialized. Historical signals suppressed.')
+        notify('Paper bot started')
 
     if os.environ.get("TEST_NOTIFICATION") == "1":
-        notify("V13 Bot - Channel Connection Test")
+        notify("Bot connection test")
 
     print('Last closed candle:',s['last'],'| daily trades:',s['daily'],flush=True)
 
