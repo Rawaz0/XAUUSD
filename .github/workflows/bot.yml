@@ -2,9 +2,6 @@ name: V13 paper bot
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '2,32 23 * * 0-4'
-    - cron: '2,32 0-21 * * 1-5'
 
 permissions:
   contents: write
